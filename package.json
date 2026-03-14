@@ -1,0 +1,32 @@
+{
+  "name": "sei-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "jest",
+    "test:watch": "jest --watchAll",
+    "lint": "next lint",
+    "format": "prettier --write .",
+    "migrations:up": "node-pg-migrate up",
+    "migrations:down": "node-pg-migrate down",
+    "migrations:create": "node-pg-migrate create"
+  },
+  "dependencies": {
+    "next": "13.1.6",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "dotenv": "16.4.4",
+    "node-pg-migrate": "6.2.2",
+    "pg": "8.11.3"
+  },
+  "devDependencies": {
+    "jest": "29.6.2",
+    "prettier": "3.8.1",
+    "@testing-library/react": "14.0.0",
+    "@testing-library/jest-dom": "6.1.4",
+    "jest-environment-jsdom": "29.6.2"
+  }
+}

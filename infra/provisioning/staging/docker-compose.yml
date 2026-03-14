@@ -1,0 +1,45 @@
+version: "3.9"
+
+# Ambiente de staging — simula produção com dados de teste.
+# Uso: docker-compose -f infra/provisioning/staging/docker-compose.yml up
+
+services:
+  database:
+    image: postgres:16.0-alpine3.18
+    container_name: sei-postgres-staging
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5433:5432"   # Porta diferente para não conflitar com dev
+    volumes:
+      - postgres_staging_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  web:
+    image: node:18.20.8-alpine
+    container_name: sei-web-staging
+    working_dir: /app
+    volumes:
+      - ../../../:/app
+      - /app/node_modules
+    ports:
+      - "3001:3000"   # Porta diferente para não conflitar com dev
+    environment:
+      - NODE_ENV=staging
+    env_file:
+      - .env.staging
+    command: sh -c "npm install && npm run build && npm run start"
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_staging_data:
